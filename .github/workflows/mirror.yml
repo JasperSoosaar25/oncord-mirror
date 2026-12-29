@@ -1,0 +1,30 @@
+name: Daily Website Mirror
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC
+    - cron: '0 0 * * *'
+  # Allows you to trigger the sync manually whenever you want
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Mirror website with wget
+        run: |
+          mkdir -p site
+          cd site
+          wget --mirror --convert-links --adjust-extension --page-requisites --no-parent --no-host-directories --user-agent="Mozilla/5.0" https://oncord.dev/ || true
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
